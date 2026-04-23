@@ -1,10 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { 
   onAuthStateChanged, 
-  signInWithEmailAndPassword, 
-  createUserWithEmailAndPassword, 
   signOut,
-  sendEmailVerification,
   GoogleAuthProvider,
   signInWithPopup
 } from 'firebase/auth';
@@ -41,23 +38,6 @@ export const AuthProvider = ({ children }) => {
     return unsubscribe;
   }, []);
 
-  const signup = async (email, password) => {
-    if (!email.endsWith('@mbstu.ac.bd')) {
-      throw new Error('Please use your official MBSTU email (@mbstu.ac.bd)');
-    }
-    const res = await createUserWithEmailAndPassword(auth, email, password);
-    await sendEmailVerification(res.user);
-    
-    const initialData = {
-      email,
-      role: 'student',
-      createdAt: new Date().toISOString(),
-    };
-    
-    await setDoc(doc(db, 'users', res.user.uid), initialData);
-    setUserData(initialData);
-    return res;
-  };
 
   const loginWithGoogle = async () => {
     const provider = new GoogleAuthProvider();
@@ -87,9 +67,6 @@ export const AuthProvider = ({ children }) => {
     return res;
   };
 
-  const login = (email, password) => {
-    return signInWithEmailAndPassword(auth, email, password);
-  };
 
   const logout = () => {
     return signOut(auth);
@@ -98,8 +75,6 @@ export const AuthProvider = ({ children }) => {
   const value = {
     user,
     userData,
-    signup,
-    login,
     loginWithGoogle,
     logout,
     isAdmin: userData?.role === 'admin'
